@@ -7,48 +7,47 @@ import java.util.logging.Logger;
 
 import org.jooq.DSLContext;
 import tn.isamm.ticketManagement.configuration.JdbcConfig;
-import tn.isamm.ticketManagement.scenario.CreateTicketScenario;
 import tn.isamm.ticketManagement.repositories.JooqEtudiantRepository;
 import tn.isamm.ticketManagement.repositories.JooqTicketRepository;
+import tn.isamm.ticketManagement.scenario.ConsoleMenuScenario;
+import tn.isamm.ticketManagement.scenario.CreateTicketScenario;
 import tn.isamm.ticketManagement.scenario.StudentScenarios;
+import tn.isamm.ticketManagement.scripts.CreateTables;
 import tn.isamm.ticketManagement.scripts.InsertTablesData;
 
 public class App {
+    private static final Logger LOGGER = Logger.getLogger(App.class.getName());
+
     public static void main(String[] args) {
         System.out.println("================================");
         System.out.println("TICKET MANAGEMENT SYSTEM");
         System.out.println("================================");
-        Logger LOGGER = Logger.getLogger(App.class.getName());
 
-        System.out.println("Application started successfully!");
         try (Connection connection = JdbcConfig.getConnection()) {
-            System.out.println("PostgreSQL connected!");
-            System.out.println(connection.getMetaData().getDatabaseProductVersion());
+            System.out.println("PostgreSQL connected: "
+                    + connection.getMetaData().getDatabaseProductName()
+                    + " " + connection.getMetaData().getDatabaseProductVersion());
+
+            CreateTables.createTables();
 
             DSLContext dsl = JdbcConfig.createDslContext(connection);
-
-            CreateTicketScenario ticketScenario = new CreateTicketScenario(
-                    new JooqTicketRepository(dsl),
-                    new JooqEtudiantRepository(dsl)
-            );
+            JooqEtudiantRepository etudiantRepository = new JooqEtudiantRepository(dsl);
+            JooqTicketRepository ticketRepository = new JooqTicketRepository(dsl);
 
             StudentScenarios studentScenarios = new StudentScenarios(
-                    new InsertTablesData(new JooqEtudiantRepository(dsl))
-            );
+                    new InsertTablesData(etudiantRepository), etudiantRepository);
+            CreateTicketScenario ticketScenario = new CreateTicketScenario(
+                    ticketRepository, etudiantRepository);
 
-            try {
-                ticketScenario.run();
-            } catch (Exception e) {
-                System.out.println("Error Occurred while querying the DB: " + e.getMessage());
-                LOGGER.log(Level.SEVERE, "Operation failed", e);
-                throw new RuntimeException(e);
-            }
-
+            new ConsoleMenuScenario(studentScenarios, ticketScenario).run();
         } catch (SQLException e) {
-            System.out.println("Database connection failed!");
-            LOGGER.log(Level.SEVERE, "Operation failed", e);
+            System.out.println("Database connection failed: " + e.getMessage());
+            LOGGER.log(Level.SEVERE, "Database operation failed", e);
+        } catch (Exception e) {
+            System.out.println("Application error: " + e.getMessage());
+            LOGGER.log(Level.SEVERE, "Application operation failed", e);
         } finally {
-            System.out.println("Application finished successfully");
+            System.out.println("Application finished.");
         }
     }
 }

@@ -62,6 +62,42 @@ public class CreateTicketScenario {
         }
     }
 
+    public void listTickets() {
+        System.out.println("=== Tickets ===");
+        var tickets = ticketRepository.findAll();
+        if (tickets.isEmpty()) {
+            System.out.println("No tickets found.");
+            return;
+        }
+        tickets.forEach(ticket -> System.out.println(
+                ticket.getId() + " | " + ticket.getTitre() + " | "
+                        + ticket.getStatut() + " | " + ticket.getTag()));
+    }
+
+    public void updateStatus() {
+        String id = readRequired("Ticket ID: ");
+        if (id == null) return;
+
+        Ticket ticket = ticketRepository.findById(id).orElse(null);
+        if (ticket == null) {
+            System.out.println("No ticket found with ID: " + id);
+            return;
+        }
+
+        String status = readRequired("New status (OPEN, IN_PROGRESS, RESOLVED, CLOSED): ");
+        if (status == null) return;
+        ticket.setStatut(status.toUpperCase().replace(' ', '_'));
+
+        try {
+            int updatedRows = ticketRepository.update(ticket);
+            System.out.println(updatedRows == 1
+                    ? "Ticket status updated successfully."
+                    : "Ticket status was not updated.");
+        } catch (Exception e) {
+            System.out.println("Could not update ticket: " + e.getMessage());
+        }
+    }
+
     private String readRequired(String prompt) {
         while (true) {
             System.out.print(prompt);
