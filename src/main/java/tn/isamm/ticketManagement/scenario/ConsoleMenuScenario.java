@@ -6,20 +6,35 @@ import java.util.Scanner;
 public class ConsoleMenuScenario {
     private final StudentScenarios studentScenarios;
     private final CreateTicketScenario ticketScenario;
+    private final ModeratorScenarios moderatorScenarios;
     private final Scanner scanner;
 
     public ConsoleMenuScenario(StudentScenarios studentScenarios, CreateTicketScenario ticketScenario) {
-        this(studentScenarios, ticketScenario, new Scanner(System.in));
+        this(studentScenarios, ticketScenario, null, new Scanner(System.in));
     }
 
     public ConsoleMenuScenario(StudentScenarios studentScenarios,
                                CreateTicketScenario ticketScenario,
+                               ModeratorScenarios moderatorScenarios) {
+        this(studentScenarios, ticketScenario, moderatorScenarios, new Scanner(System.in));
+    }
+
+    public ConsoleMenuScenario(StudentScenarios studentScenarios,
+                               CreateTicketScenario ticketScenario,
+                               Scanner scanner) {
+        this(studentScenarios, ticketScenario, null, scanner);
+    }
+
+    public ConsoleMenuScenario(StudentScenarios studentScenarios,
+                               CreateTicketScenario ticketScenario,
+                               ModeratorScenarios moderatorScenarios,
                                Scanner scanner) {
         if (studentScenarios == null || ticketScenario == null || scanner == null) {
             throw new IllegalArgumentException("Scenarios and scanner are required.");
         }
         this.studentScenarios = studentScenarios;
         this.ticketScenario = ticketScenario;
+        this.moderatorScenarios = moderatorScenarios;
         this.scanner = scanner;
     }
 
@@ -36,6 +51,9 @@ public class ConsoleMenuScenario {
                 case "4": ticketScenario.run(); break;
                 case "5": ticketScenario.listTickets(); break;
                 case "6": ticketScenario.updateStatus(); break;
+                case "7": createModerator(); break;
+                case "8": listModerators(); break;
+                case "9": updateModerator(); break;
                 case "0": System.out.println("Goodbye!"); return;
                 default: System.out.println("Invalid choice. Select a number from the menu.");
             }
@@ -50,7 +68,34 @@ public class ConsoleMenuScenario {
         System.out.println("4. Create ticket");
         System.out.println("5. List tickets");
         System.out.println("6. Update ticket status");
+        System.out.println("7. Create moderator");
+        System.out.println("8. List moderators");
+        System.out.println("9. Update moderator");
         System.out.println("0. Exit");
         System.out.print("Choice: ");
+    }
+
+    private void createModerator() {
+        if (moderatorScenarios == null) {
+            System.out.println("Moderator scenario is unavailable.");
+            return;
+        }
+        moderatorScenarios.createModerateur();
+    }
+
+    private void listModerators() {
+        if (moderatorScenarios == null) {
+            System.out.println("Moderator scenario is unavailable.");
+            return;
+        }
+        moderatorScenarios.listModerateurs();
+    }
+
+    private void updateModerator() {
+        if (moderatorScenarios == null) {
+            System.out.println("Moderator scenario is unavailable.");
+            return;
+        }
+        moderatorScenarios.updateModerateur();
     }
 }
