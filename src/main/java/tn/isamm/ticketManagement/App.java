@@ -45,13 +45,7 @@ public class App {
             ModeratorScenarios moderatorScenarios = new ModeratorScenarios(
                     moderateurRepository, specialiteRepository, ticketRepository);
             CreateTicketScenario ticketScenario = new CreateTicketScenario(
-                    ticketRepository, etudiantRepository);
-            ModeratorScenarios moderatorScenarios = new ModeratorScenarios(
-                    moderateurRepository, specialiteRepository);
-
-            new ConsoleMenuScenario(studentScenarios, ticketScenario, moderatorScenarios).run();
                     ticketRepository, etudiantRepository, moderateurRepository);
-
             new ConsoleMenuScenario(studentScenarios, moderatorScenarios, ticketScenario).run();
         } catch (SQLException e) {
             System.out.println("Database connection failed: " + e.getMessage());

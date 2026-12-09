@@ -2,31 +2,19 @@ package tn.isamm.ticketManagement.scenario;
 
 import java.util.Scanner;
 
+enum Role { STUDENT, MODERATOR }
+
 /** Main console menu for the ticket management application. */
 public class ConsoleMenuScenario {
     private final StudentScenarios studentScenarios;
     private final ModeratorScenarios moderatorScenarios;
     private final CreateTicketScenario ticketScenario;
-    private final ModeratorScenarios moderatorScenarios;
     private final Scanner scanner;
 
     public ConsoleMenuScenario(StudentScenarios studentScenarios,
                                ModeratorScenarios moderatorScenarios,
                                CreateTicketScenario ticketScenario) {
-        this(studentScenarios, moderatorScenarios, ticketScenario, new Scanner(System.in));
-    }
-
-    public ConsoleMenuScenario(StudentScenarios studentScenarios,
-                               ModeratorScenarios moderatorScenarios,
-                               CreateTicketScenario ticketScenario,
-                               ModeratorScenarios moderatorScenarios) {
         this(studentScenarios, ticketScenario, moderatorScenarios, new Scanner(System.in));
-    }
-
-    public ConsoleMenuScenario(StudentScenarios studentScenarios,
-                               CreateTicketScenario ticketScenario,
-                               Scanner scanner) {
-        this(studentScenarios, ticketScenario, null, scanner);
     }
 
     public ConsoleMenuScenario(StudentScenarios studentScenarios,
@@ -39,7 +27,6 @@ public class ConsoleMenuScenario {
         this.studentScenarios = studentScenarios;
         this.moderatorScenarios = moderatorScenarios;
         this.ticketScenario = ticketScenario;
-        this.moderatorScenarios = moderatorScenarios;
         this.scanner = scanner;
     }
 
@@ -101,27 +88,30 @@ public class ConsoleMenuScenario {
         System.out.print("Choice: ");
     }
 
-    private void createModerator() {
-        if (moderatorScenarios == null) {
-            System.out.println("Moderator scenario is unavailable.");
-            return;
+    private void handleStudentChoice(String choice) {
+        if (choice.equals("1")) {
+            ticketScenario.create();
+        } else {
+            System.out.println("Invalid choice. Select a number from the menu.");
         }
-        moderatorScenarios.createModerateur();
     }
 
-    private void listModerators() {
-        if (moderatorScenarios == null) {
-            System.out.println("Moderator scenario is unavailable.");
-            return;
+    private void handleModeratorChoice(String choice) {
+        switch (choice) {
+            case "1": studentScenarios.createEtudiant(); break;
+            case "2": studentScenarios.listEtudiants(); break;
+            case "3": studentScenarios.updateEtudiant(); break;
+            case "4": ticketScenario.listTickets(); break;
+            case "5": ticketScenario.updateStatus(); break;
+            case "6":
+                if (moderatorScenarios != null) moderatorScenarios.createModerateur();
+                else System.out.println("Moderator scenarios are unavailable.");
+                break;
+            case "7":
+                if (moderatorScenarios != null) moderatorScenarios.findAssignedTicketsByModerator();
+                else System.out.println("Moderator scenarios are unavailable.");
+                break;
+            default: System.out.println("Invalid choice. Select a number from the menu.");
         }
-        moderatorScenarios.listModerateurs();
-    }
-
-    private void updateModerator() {
-        if (moderatorScenarios == null) {
-            System.out.println("Moderator scenario is unavailable.");
-            return;
-        }
-        moderatorScenarios.updateModerateur();
     }
 }
