@@ -8,9 +8,12 @@ import java.util.logging.Logger;
 import org.jooq.DSLContext;
 import tn.isamm.ticketManagement.configuration.JdbcConfig;
 import tn.isamm.ticketManagement.repositories.JooqEtudiantRepository;
+import tn.isamm.ticketManagement.repositories.JooqModerateurRepository;
+import tn.isamm.ticketManagement.repositories.JooqSpecialiteRepository;
 import tn.isamm.ticketManagement.repositories.JooqTicketRepository;
 import tn.isamm.ticketManagement.scenario.ConsoleMenuScenario;
 import tn.isamm.ticketManagement.scenario.CreateTicketScenario;
+import tn.isamm.ticketManagement.scenario.ModeratorScenarios;
 import tn.isamm.ticketManagement.scenario.StudentScenarios;
 import tn.isamm.ticketManagement.scripts.CreateTables;
 import tn.isamm.ticketManagement.scripts.InsertTablesData;
@@ -32,14 +35,19 @@ public class App {
 
             DSLContext dsl = JdbcConfig.createDslContext(connection);
             JooqEtudiantRepository etudiantRepository = new JooqEtudiantRepository(dsl);
+            JooqModerateurRepository moderateurRepository = new JooqModerateurRepository(dsl);
             JooqTicketRepository ticketRepository = new JooqTicketRepository(dsl);
+            JooqSpecialiteRepository specialiteRepository = new JooqSpecialiteRepository(dsl);
 
             StudentScenarios studentScenarios = new StudentScenarios(
-                    new InsertTablesData(etudiantRepository), etudiantRepository);
+                    new InsertTablesData(etudiantRepository), etudiantRepository
+            );
+            ModeratorScenarios moderatorScenarios = new ModeratorScenarios(
+                    moderateurRepository, specialiteRepository, ticketRepository);
             CreateTicketScenario ticketScenario = new CreateTicketScenario(
-                    ticketRepository, etudiantRepository);
+                    ticketRepository, etudiantRepository, moderateurRepository);
 
-            new ConsoleMenuScenario(studentScenarios, ticketScenario).run();
+            new ConsoleMenuScenario(studentScenarios, moderatorScenarios, ticketScenario).run();
         } catch (SQLException e) {
             System.out.println("Database connection failed: " + e.getMessage());
             LOGGER.log(Level.SEVERE, "Database operation failed", e);

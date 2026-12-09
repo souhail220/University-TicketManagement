@@ -3,6 +3,7 @@ package tn.isamm.ticketManagement.repositories;
 import static tn.isamm.ticketManagement.configuration.DatabaseSchema.*;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 import org.jooq.DSLContext;
@@ -49,5 +50,31 @@ public class JooqSpecialiteRepository implements SpecialiteRepository {
                 .set(SPECIALITE_NOM, specialite.getNom())
                 .where(SPECIALITE_ID.eq(specialite.getId()))
                 .execute();
+    }
+
+    @Override
+    public void insertAll(List<Specialite> specialites) {
+        Objects.requireNonNull(specialites, "Specialities are required.");
+        dsl.transactionResult(configuration -> {
+            DSLContext transactionDsl = org.jooq.impl.DSL.using(configuration);
+            int insertedRows = 0;
+            for (Specialite specialite : specialites) {
+                Objects.requireNonNull(specialite, "Speciality entries cannot be null.");
+                insertedRows += transactionDsl.insertInto(SPECIALITE)
+                        .set(SPECIALITE_ID, specialite.getId())
+                        .set(SPECIALITE_NOM, specialite.getNom())
+                        .execute();
+            }
+            return insertedRows;
+        });
+    }
+
+    @Override
+    public Optional<Specialite> findByName(String name) {
+        Record record = dsl.select(SPECIALITE_ID, SPECIALITE_NOM)
+                .from(SPECIALITE)
+                .where(SPECIALITE_NOM.eq(name))
+                .fetchOne();
+        return Optional.ofNullable(record).map(Mapper::toSpecialite);
     }
 }

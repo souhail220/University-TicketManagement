@@ -21,6 +21,18 @@ public final class DatabaseSchema {
     public static final Field<String> TICKET_TAG = field(name("ticket", "tag"), String.class);
     public static final Field<Long> TICKET_ETUDIANT_ID = field(name("ticket", "etudiant_id"), Long.class);
 
+    public static final Table<?> AFFECTATION_TICKET = table(name("affectation_ticket"));
+    public static final Field<String> AFFECTATION_TICKET_TICKET_ID =
+            field(name("affectation_ticket", "ticket_id"), String.class);
+    public static final Field<String> AFFECTATION_TICKET_MODERATEUR_ID =
+            field(name("affectation_ticket", "moderateur_id"), String.class);
+    public static final Field<LocalDate> AFFECTATION_TICKET_AFFECTE_A =
+            field(name("affectation_ticket", "affecte_a"), LocalDate.class);
+    public static final Field<String> AFFECTATION_TICKET_RAISON =
+            field(name("affectation_ticket", "raison"), String.class);
+    public static final Field<String> AFFECTATION_TICKET_STATUS =
+            field(name("affectation_ticket", "affectation_status"), String.class);
+
     public static final Table<?> ETUDIANT = table(name("etudiant"));
     public static final Field<Long> ETUDIANT_ID = field(name("etudiant", "id"), Long.class);
     public static final Field<String> ETUDIANT_EMAIL = field(name("etudiant", "email"), String.class);

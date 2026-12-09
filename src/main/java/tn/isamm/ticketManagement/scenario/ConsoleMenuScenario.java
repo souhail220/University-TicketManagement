@@ -5,52 +5,112 @@ import java.util.Scanner;
 /** Main console menu for the ticket management application. */
 public class ConsoleMenuScenario {
     private final StudentScenarios studentScenarios;
+    private final ModeratorScenarios moderatorScenarios;
     private final CreateTicketScenario ticketScenario;
     private final Scanner scanner;
 
-    public ConsoleMenuScenario(StudentScenarios studentScenarios, CreateTicketScenario ticketScenario) {
-        this(studentScenarios, ticketScenario, new Scanner(System.in));
+    public ConsoleMenuScenario(StudentScenarios studentScenarios,
+                               ModeratorScenarios moderatorScenarios,
+                               CreateTicketScenario ticketScenario) {
+        this(studentScenarios, moderatorScenarios, ticketScenario, new Scanner(System.in));
     }
 
     public ConsoleMenuScenario(StudentScenarios studentScenarios,
+                               ModeratorScenarios moderatorScenarios,
                                CreateTicketScenario ticketScenario,
                                Scanner scanner) {
         if (studentScenarios == null || ticketScenario == null || scanner == null) {
             throw new IllegalArgumentException("Scenarios and scanner are required.");
         }
         this.studentScenarios = studentScenarios;
+        this.moderatorScenarios = moderatorScenarios;
         this.ticketScenario = ticketScenario;
         this.scanner = scanner;
     }
 
     public void run() {
         while (true) {
-            printMenu();
-            if (!scanner.hasNextLine()) return;
+            Role role = selectRole();
+            if (role == null) return;
 
-            String choice = scanner.nextLine().trim();
-            switch (choice) {
-                case "1": studentScenarios.createEtudiant(); break;
-                case "2": studentScenarios.listEtudiants(); break;
-                case "3": studentScenarios.updateEtudiant(); break;
-                case "4": ticketScenario.run(); break;
-                case "5": ticketScenario.listTickets(); break;
-                case "6": ticketScenario.updateStatus(); break;
-                case "0": System.out.println("Goodbye!"); return;
-                default: System.out.println("Invalid choice. Select a number from the menu.");
+            while (true) {
+                printMenu(role);
+                if (!scanner.hasNextLine()) return;
+
+                String choice = scanner.nextLine().trim();
+                if (choice.equals("0")) {
+                    System.out.println("Goodbye!");
+                    return;
+                }
+                if (choice.equals("9")) break;
+
+                if (role == Role.STUDENT) handleStudentChoice(choice);
+                else handleModeratorChoice(choice);
             }
         }
     }
 
-    private void printMenu() {
-        System.out.println("\n=== Ticket Management Menu ===");
-        System.out.println("1. Create student");
-        System.out.println("2. List students");
-        System.out.println("3. Update student");
-        System.out.println("4. Create ticket");
-        System.out.println("5. List tickets");
-        System.out.println("6. Update ticket status");
+    private Role selectRole() {
+        while (true) {
+            System.out.println("\n=== Enter as ===");
+            System.out.println("1. Student");
+            System.out.println("2. Moderator");
+            System.out.println("0. Exit");
+            System.out.print("Choice: ");
+            if (!scanner.hasNextLine()) return null;
+
+            switch (scanner.nextLine().trim()) {
+                case "1": return Role.STUDENT;
+                case "2": return Role.MODERATOR;
+                case "0": return null;
+                default: System.out.println("Invalid choice. Select 1, 2, or 0.");
+            }
+        }
+    }
+
+    private void printMenu(Role role) {
+        System.out.println("\n=== " + (role == Role.STUDENT ? "Student" : "Moderator") + " Menu ===");
+        if (role == Role.STUDENT) {
+            System.out.println("1. Create ticket");
+        } else {
+            System.out.println("1. Create student");
+            System.out.println("2. List students");
+            System.out.println("3. Update student");
+            System.out.println("4. List tickets");
+            System.out.println("5. Update ticket status");
+            if (moderatorScenarios != null) System.out.println("6. Create moderator");
+            if (moderatorScenarios != null) System.out.println("7. Find assigned tickets by moderator");
+        }
         System.out.println("0. Exit");
+        System.out.println("9. Return to role selection");
         System.out.print("Choice: ");
     }
+
+    private void handleStudentChoice(String choice) {
+        switch (choice) {
+            case "1": ticketScenario.create(); break;
+            default: System.out.println("Invalid choice. Select a number from the menu.");
+        }
+    }
+
+    private void handleModeratorChoice(String choice) {
+        switch (choice) {
+            case "1": studentScenarios.createEtudiant(); break;
+            case "2": studentScenarios.listEtudiants(); break;
+            case "3": studentScenarios.updateEtudiant(); break;
+            case "4": ticketScenario.listTickets(); break;
+            case "5": ticketScenario.updateStatus(); break;
+            case "6":
+                if (moderatorScenarios != null) moderatorScenarios.createModerateur();
+                else System.out.println("Moderator creation is unavailable.");
+                break;
+            case "7":
+                if (moderatorScenarios != null) moderatorScenarios.findAssignedTicketsByModerator();
+                else System.out.println("Moderator scenarios are unavailable.");
+                break;
+            default: System.out.println("Invalid choice. Select a number from the menu.");
+        }
+    }
+
+    private enum Role { STUDENT, MODERATOR }
 }

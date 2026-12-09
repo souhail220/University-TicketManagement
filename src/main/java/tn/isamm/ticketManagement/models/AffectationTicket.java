@@ -3,7 +3,6 @@ package tn.isamm.ticketManagement.models;
 import java.time.LocalDate;
 
 public class AffectationTicket {
-    private String id;
     private LocalDate affecteA;
     private String raison;
     private String affectationStatus;
@@ -13,9 +12,8 @@ public class AffectationTicket {
     public AffectationTicket() {
     }
 
-    public AffectationTicket(String id, LocalDate affecteA, String raison,
+    public AffectationTicket(LocalDate affecteA, String raison,
                              String affectationStatus, Ticket ticket, Moderateur moderateur) {
-        this.id = id;
         this.affecteA = affecteA;
         this.raison = raison;
         this.affectationStatus = affectationStatus;
@@ -23,8 +21,6 @@ public class AffectationTicket {
         this.moderateur = moderateur;
     }
 
-    public String getId() { return id; }
-    public void setId(String id) { this.id = id; }
     public LocalDate getAffecteA() { return affecteA; }
     public void setAffecteA(LocalDate affecteA) { this.affecteA = affecteA; }
     public String getRaison() { return raison; }
