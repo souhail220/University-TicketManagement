@@ -6,30 +6,34 @@ import java.util.UUID;
 import tn.isamm.ticketManagement.models.Ticket;
 import tn.isamm.ticketManagement.models.Etudiant;
 import tn.isamm.ticketManagement.repositories.RepoInterface.EtudiantRepository;
+import tn.isamm.ticketManagement.repositories.RepoInterface.ModerateurRepository;
 import tn.isamm.ticketManagement.repositories.RepoInterface.TicketRepository;
 
 public class CreateTicketScenario {
 
     private final TicketRepository ticketRepository;
     private final EtudiantRepository etudiantRepository;
+    private final ModerateurRepository moderateurRepository;
     private final Scanner scanner;
 
-    public CreateTicketScenario(TicketRepository ticketRepository, EtudiantRepository etudiantRepository) {
-        this(ticketRepository, etudiantRepository, new Scanner(System.in));
+    public CreateTicketScenario(TicketRepository ticketRepository, EtudiantRepository etudiantRepository,
+                                ModerateurRepository moderateurRepository) {
+        this(ticketRepository, etudiantRepository, moderateurRepository, new Scanner(System.in));
     }
 
     public CreateTicketScenario(TicketRepository ticketRepository, EtudiantRepository etudiantRepository,
-                                Scanner scanner) {
+                                ModerateurRepository moderateurRepository, Scanner scanner) {
         if (ticketRepository == null || etudiantRepository == null || scanner == null) {
             throw new IllegalArgumentException("Repositories and scanner are required.");
         }
         this.ticketRepository = ticketRepository;
         this.etudiantRepository = etudiantRepository;
+        this.moderateurRepository = moderateurRepository;
         this.scanner = scanner;
     }
 
     /** Reads ticket details from the console and stores the new ticket. */
-    public void run() {
+    public void create() {
         System.out.println("=== Create a ticket ===");
 
         Long etudiantId = readStudentId();
@@ -50,13 +54,23 @@ public class CreateTicketScenario {
         String tag = readRequired("Tag: ");
         if (tag == null) return;
 
+        String moderatorId = readRequired("Moderator ID to assign: ");
+        if (moderatorId == null) return;
+        if (moderateurRepository != null && moderateurRepository.findById(moderatorId).isEmpty()) {
+            System.out.println("No moderator found with ID: " + moderatorId);
+            return;
+        }
+
+        String reason = readRequired("Assignment reason: ");
+        if (reason == null) return;
+
         Ticket ticket = new Ticket(UUID.randomUUID().toString(), "OPEN", etudiant.getDateNaissance(),
                 titre, description, tag);
         ticket.setEtudiant(etudiant);
-        int insertedRows = ticketRepository.insert(ticket);
+        int insertedRows = ticketRepository.insertWithAffectation(ticket, moderatorId, reason);
 
         if (insertedRows == 1) {
-            System.out.println("Ticket created successfully. ID: " + ticket.getId());
+            System.out.println("Ticket created and assigned successfully. ID: " + ticket.getId());
         } else {
             System.out.println("Ticket was not created.");
         }
@@ -115,7 +129,6 @@ public class CreateTicketScenario {
     private Long readStudentId() {
         while (true) {
             String value = readRequired("Student ID: ");
-            System.out.println("Hello");
             if (value == null) return null;
             try {
                 return Long.parseLong(value);

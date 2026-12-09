@@ -35,18 +35,24 @@ public class App {
 
             DSLContext dsl = JdbcConfig.createDslContext(connection);
             JooqEtudiantRepository etudiantRepository = new JooqEtudiantRepository(dsl);
-            JooqTicketRepository ticketRepository = new JooqTicketRepository(dsl);
             JooqModerateurRepository moderateurRepository = new JooqModerateurRepository(dsl);
+            JooqTicketRepository ticketRepository = new JooqTicketRepository(dsl);
             JooqSpecialiteRepository specialiteRepository = new JooqSpecialiteRepository(dsl);
 
             StudentScenarios studentScenarios = new StudentScenarios(
-                    new InsertTablesData(etudiantRepository), etudiantRepository);
+                    new InsertTablesData(etudiantRepository), etudiantRepository
+            );
+            ModeratorScenarios moderatorScenarios = new ModeratorScenarios(
+                    moderateurRepository, specialiteRepository, ticketRepository);
             CreateTicketScenario ticketScenario = new CreateTicketScenario(
                     ticketRepository, etudiantRepository);
             ModeratorScenarios moderatorScenarios = new ModeratorScenarios(
                     moderateurRepository, specialiteRepository);
 
             new ConsoleMenuScenario(studentScenarios, ticketScenario, moderatorScenarios).run();
+                    ticketRepository, etudiantRepository, moderateurRepository);
+
+            new ConsoleMenuScenario(studentScenarios, moderatorScenarios, ticketScenario).run();
         } catch (SQLException e) {
             System.out.println("Database connection failed: " + e.getMessage());
             LOGGER.log(Level.SEVERE, "Database operation failed", e);
